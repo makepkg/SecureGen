@@ -1680,18 +1680,23 @@ void DisplayManager::showQRCode(const String& text, int timeoutSeconds) {
     
     LOG_INFO("DisplayManager", "QR code displayed");
 }
+#ifdef ARDUINO_LILYGO_T_DISPLAY_S3
+#define TIMER_X_OFFSET ((tft.width() - timerWidth) / 2)
+#else
+#define TIMER_X_OFFSET (tft.width() - timerWidth)
+#endif
 
 void DisplayManager::updateQRTimer(int secondsRemaining) {
     // Clear only timer area
     int timerWidth = 40;
-    int timerX = (tft.width() - timerWidth) / 2;
+    int timerX = TIMER_X_OFFSET;
     tft.fillRect(timerX - 5, _qrCodeTimerY - 10, timerWidth + 10, 15, _currentThemeColors->background_dark);
     
     // Draw updated timer (centered)
     tft.setTextColor(_currentThemeColors->text_secondary, _currentThemeColors->background_dark);
     tft.setTextSize(1);
     tft.setTextDatum(MC_DATUM);
-    tft.drawString(String(secondsRemaining) + "s", tft.width() / 2, _qrCodeTimerY);
+    tft.drawString(String(secondsRemaining) + "s", TIMER_X_OFFSET + timerWidth/2, _qrCodeTimerY);
 }
 
 void DisplayManager::hideQRCode() {
